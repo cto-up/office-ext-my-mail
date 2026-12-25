@@ -16,6 +16,8 @@ import (
 
 	officeext "github.com/cto-up/office-ext-go"
 	"github.com/emersion/go-imap/v2"
+
+	"github.com/cto-up/office-ext-go/officeexttest"
 )
 
 func TestConnect_Integration(t *testing.T) {
@@ -67,6 +69,16 @@ func TestConnect_Integration(t *testing.T) {
 	if n := r.number(`SELECT count(*) FROM {prefix}_mailboxes`); n != 0 {
 		t.Errorf("%d mailboxes outlived the extension", n)
 	}
+}
+
+func TestErasingOneOrganizationLeavesTheOthers_Integration(t *testing.T) {
+	r := newRig(t)
+	second := r.office.Install(nil)
+	r.in.Connect(ben, settings(benAddress))
+	second.Connect(ana, settings(anaAddress))
+	officeexttest.EraseOne(t, r.in, second, func(in *officeexttest.Installation) int {
+		return r.number(`SELECT ((SELECT count(*) FROM {prefix}_mailboxes WHERE installation_id = $1) + (SELECT count(*) FROM {prefix}_connections WHERE installation_id = $1))::int`, in.ID)
+	})
 }
 
 func TestTheOtherPortAndTheOtherSignIn_Integration(t *testing.T) {
