@@ -143,4 +143,4 @@ The email is the draft in the person's own mailbox. It has a random id in a head
 
 ## License
 
-AGPLv3: see [LICENSE](LICENSE). Copyright (C) 2026 404Ville.
+AGPLv3: see [LICENSE](LICENSE). Copyright (C) 2026 CTO UP.
