@@ -3,7 +3,7 @@
   "id": "com.ctoup.my-mail",
   "prefix": "ctoup_mymail",
   "for": "person",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "name": {
     "en": "My mail",
     "fr": "Mes mails"
@@ -12,6 +12,7 @@
     "en": "Read, answer and send your own email in Office.",
     "fr": "Lisez, répondez et envoyez vos propres emails dans Office."
   },
+  "author": "CTO UP",
   "icon": "mail",
   "gets": [
     {
@@ -27,6 +28,12 @@
       "fr": "Vos emails restent dans votre boîte"
     }
   ],
+  "category": "mail",
+  "source": "https://github.com/cto-up/office-ext-my-mail",
+  "keepsAboutPeople": {
+    "en": "Your account as you filled it in or signed in, encrypted, until you disconnect. How many emails you sent today, until tomorrow. No word, name or address of an email.",
+    "fr": "Votre compte tel que vous l'avez saisi ou connecté, chiffré, jusqu'à ce que vous le déconnectiez. Le nombre d'emails envoyés aujourd'hui, jusqu'à demain. Aucun mot, nom ni adresse d'un email."
+  },
   "service": {
     "run": {
       "ours": "https://ctoup-mymail.ext.404ville.com"
