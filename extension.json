@@ -3,7 +3,7 @@
   "id": "com.ctoup.my-mail",
   "prefix": "ctoup_mymail",
   "for": "person",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": {
     "en": "My mail",
     "fr": "Mes mails"
@@ -58,6 +58,20 @@
     }
   ],
   "provides": {
+    "things": [
+      {
+        "key": "email",
+        "label": {
+          "en": "Email",
+          "fr": "Email"
+        },
+        "icon": "mail",
+        "page": "inbox",
+        "path": "email/{id}",
+        "describe": "ctoup_mymail_describe",
+        "find": "ctoup_mymail_find"
+      }
+    ],
     "commands": [
       {
         "key": "ctoup_mymail_list",
@@ -280,6 +294,30 @@
             }
           }
         }
+      },
+      {
+        "key": "ctoup_mymail_describe",
+        "label": {
+          "en": "Describe emails",
+          "fr": "Décrire des emails"
+        },
+        "description": {
+          "en": "What a link to an email shows: its subject, its sender and its date.",
+          "fr": "Ce que montre un lien vers un email : son objet, son expéditeur et sa date."
+        },
+        "effect": "read"
+      },
+      {
+        "key": "ctoup_mymail_find",
+        "label": {
+          "en": "Find an email",
+          "fr": "Trouver un email"
+        },
+        "description": {
+          "en": "The emails of the inbox and the archive that have all these words in their subject or their sender, the newest first. Never their text.",
+          "fr": "Les emails de la boîte de réception et des archives qui ont tous ces mots dans leur objet ou leur expéditeur, les plus récents d'abord. Jamais leur texte."
+        },
+        "effect": "read"
       },
       {
         "key": "ctoup_mymail_save_draft",

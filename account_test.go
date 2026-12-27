@@ -170,7 +170,7 @@ func TestCommandsAreThoseOfTheManifest(t *testing.T) {
 			t.Fatalf("no command %s", c.Key)
 		}
 		_, err := command(t.Context(), officeext.Installation{}, officeext.Run{By: officeext.Writer{Kind: officeext.WriterAgent}})
-		if refused := err != nil && strings.Contains(err.Error(), "Only the person"); refused == slices.Contains(c.For, "agents") {
+		if refused := err != nil && strings.Contains(err.Error(), "Only the person"); refused == (c.For == nil || slices.Contains(c.For, "agents")) {
 			t.Errorf("%s: for %v, and an agent gets %v", c.Key, c.For, err)
 		}
 		short := strings.TrimPrefix(c.Key, "ctoup_mymail_")

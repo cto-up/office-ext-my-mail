@@ -71,6 +71,10 @@ func (s *session) findDraft(id string) (kept, bool, error) {
 
 // places reads the ids of emails, and those of drafts.
 func (x *service) places(ctx context.Context, c call, ids string, most int) ([]place, error) {
+	ids, err := c.box.unlinked(ids)
+	if err != nil {
+		return nil, err
+	}
 	var of []string
 	for id := range strings.FieldsSeq(ids) {
 		if draftRe.MatchString(id) && !slices.Contains(of, id) {
@@ -84,7 +88,7 @@ func (x *service) places(ctx context.Context, c call, ids string, most int) ([]p
 		return nil, tooMany(n, most)
 	}
 	where := map[string]string{}
-	err := x.pool.with(ctx, c.box, func(s *session) error {
+	err = x.pool.with(ctx, c.box, func(s *session) error {
 		for _, id := range of {
 			k, ok, err := s.findDraft(id)
 			if err != nil {

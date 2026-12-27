@@ -16,10 +16,13 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/emersion/go-imap/v2"
 
 	"github.com/cto-up/office-ext-go/officeexttest"
+
+	officeext "github.com/cto-up/office-ext-go"
 )
 
 func TestTheListShowsConversations_Integration(t *testing.T) {
@@ -235,6 +238,81 @@ func TestSearch_Integration(t *testing.T) {
 	}
 	r.refuses(ben, "search", inputs{"text": strings.Repeat("a", maxSearch+1)}, "201 characters; the limit is 200")
 	r.refuses(ben, "search", inputs{"text": " "}, "Type what")
+}
+
+func TestAnEmailIsFoundByOffice_Integration(t *testing.T) {
+	r := newRig(t)
+	r.in.Connect(ben, settings(benAddress))
+	r.in.Connect(ana, settings(anaAddress))
+	put := func(folder string, l letter) { r.mail.put(benAddress, folder, l.String()) }
+	r.mail.boxes[benAddress].Create("Archive", nil)
+	put("INBOX", letter{ID: "msg-1", Subject: "Invoice 112 is wrong", Text: "discount"})
+	put("Archive", letter{ID: "msg-1", Subject: "Invoice 112 is wrong"})
+	put("Archive", letter{ID: "msg-2", Subject: "Invoice 90"})
+	put("INBOX", letter{ID: "msg-3", Subject: strings.Repeat("é", officeext.MaxThingTitle)})
+	put("INBOX", letter{ID: "msg-4", Subject: strings.Repeat("o", officeext.MaxThingTitle+1)})
+	put("INBOX", letter{ID: "msg-5", From: "nobody@else.example"})
+	r.mail.put(anaAddress, "INBOX", letter{ID: "msg-6", To: anaAddress, Subject: "For Ana"}.String())
+	find := func(text string) []officeext.Thing { return r.in.FindThings(ben, nil, "email", text) }
+	titles := func(text string) (all []string) {
+		for _, f := range find(text) {
+			all = append(all, f.Title)
+		}
+		return all
+	}
+	for text, want := range map[string][]string{
+		"invoice 112": {"Invoice 112 is wrong"}, "martin wrong": {"Invoice 112 is wrong"}, "90 INVOICE": {"Invoice 90"},
+		"discount": nil, "ana": nil, " ": nil, "nobody": {"(no subject)"},
+		"ééé": {strings.Repeat("é", officeext.MaxThingTitle)}, "ooo": {strings.Repeat("o", officeext.MaxThingTitle-1) + "…"},
+	} {
+		if got := titles(text); !slices.Equal(got, want) {
+			t.Errorf("%q: %q, want %q", text, got, want)
+		}
+	}
+	if n := len(find("invoice")); n != 2 {
+		t.Errorf("%d for the 2 emails, one of them in both folders", n)
+	}
+	one := find("invoice 112")[0]
+	if one.Person != "Lea Martin" || one.Updated.IsZero() {
+		t.Errorf("%+v", one)
+	}
+	if got := r.in.DescribeThings(ben, nil, "email", one.ID, "i.1.999", "nothing"); len(got) != 1 || got[0].Title != one.Title {
+		t.Errorf("the link: %+v", got)
+	}
+	if o := r.opened(ben, inputs{"messages": one.ID}).Messages[0]; o.Quoted.Subject != one.Title || o.ID+"~" != one.ID[:len(o.ID)+1] {
+		t.Errorf("the link opens %s %q", o.ID, o.Quoted.Subject)
+	}
+
+	if o, l := r.opened(ben, inputs{"messages": one.ID}).Messages[0], r.listOf(ben, inbox); !slices.ContainsFunc(l.Conversations, func(c conversation) bool { return c.ID == o.Conversation && c.Quoted.Subject == one.Title }) {
+		t.Errorf("no conversation %q in the list", o.Conversation)
+	}
+
+	// Ana has an email with the same number.
+	if got := r.in.DescribeThings(ana, nil, "email", one.ID); len(got) != 0 {
+		t.Errorf("Ben's link shows Ana %+v", got)
+	}
+	r.refuses(ana, "open", inputs{"messages": one.ID}, "another mailbox")
+
+	find(strings.Repeat("a", maxSearch))
+	r.refuses(ben, "find", inputs{"text": strings.Repeat("a", maxSearch+1)}, "201 characters; the limit is 200")
+
+	r.ask(ben, "move", inputs{"messages": one.ID, "to": "trash"}, nil)
+	if got := r.in.DescribeThings(ben, nil, "email", one.ID); len(got) != 0 {
+		t.Errorf("moved, its link shows %+v", got)
+	}
+}
+
+func TestASlowMailServerIsLeft_Integration(t *testing.T) {
+	r := connected(t)
+	r.mail.put(benAddress, "INBOX", letter{ID: "msg-1", Subject: "Invoice"}.String())
+	hold := make(chan struct{})
+	defer close(hold)
+	r.mail.set(func() { r.mail.at["fetch"] = func(string) error { <-hold; return nil } })
+	before := time.Now()
+	r.refuses(ben, "find", inputs{"text": "invoice"}, "takes too long")
+	if took := time.Since(before); took >= 2*time.Second {
+		t.Errorf("Office stopped waiting: %s", took)
+	}
 }
 
 func drawing(t testing.TB, width, height int) []byte {

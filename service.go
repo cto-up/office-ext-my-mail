@@ -208,6 +208,8 @@ func (x *service) Commands() map[string]officeext.Command {
 		"ctoup_mymail_list":        x.command(everybody, shortTime, x.list),
 		"ctoup_mymail_open":        x.command(everybody, shortTime, x.open),
 		"ctoup_mymail_search":      x.command(everybody, searchTime, x.search),
+		"ctoup_mymail_describe":    x.command(everybody, thingTime, x.things(x.describeThings)),
+		"ctoup_mymail_find":        x.command(everybody, thingTime, x.things(x.findThings)),
 		"ctoup_mymail_save_draft":  x.command(everybody, longTime, x.saveDraft),
 		"ctoup_mymail_move":        x.command(everybody, shortTime, x.move),
 		"ctoup_mymail_send":        x.command(people, longTime, x.send),

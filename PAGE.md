@@ -127,6 +127,12 @@ Three rules hold for every answer:
    await app.run("ctoup_mymail_file", { message: "i.7.201", file: "2" }); // { "file": "…", "size": 48213, "quoted": { "name": "offer.pdf" } }
    ```
 
+A link to an email is the address `email/{id}` of the page, with an id such as `i.7.201~5f1c09aa`. What follows `~` is the mark of the mailbox: `open` refuses the link of another one. Give it to `open`, then use the `id` it answers.
+
+```js
+await app.run("ctoup_mymail_open", { messages: "i.7.201~5f1c09aa", conversation: true });
+```
+
 The id of an email changes when it is moved. "This email is no longer there": call `list` again.
 
 ## Search
