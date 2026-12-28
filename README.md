@@ -24,9 +24,8 @@ The page is built from [PAGE.md](PAGE.md): every call, its answer, its errors an
 2. Start the service:
 
    ```bash
-   OFFICE_URL='http://localhost:7001' OFFICE_EXT_DEV=1 PORT=7102 \
    DATABASE_URL='postgres://ctoup_mymail:…@127.0.0.1:5432/extensions' \
-   ENCRYPTION_KEY="$(openssl rand -hex 32)" go run .
+   ENCRYPTION_KEY="$(openssl rand -hex 32)" make run
    ```
 
    Check: it stays up, and `ctoup_mymail_installations` exists in its schema.
@@ -65,13 +64,14 @@ To offer signing in, register an application at each provider, with `<PUBLIC_URL
 
 > Note: Google reviews an application that people outside your own organization use.
 
-## Test
+## Work on it
 
-```bash
-go test ./...                                              # what needs no database
-OFFICE_EXT_TEST_DSN='postgres://role:…@127.0.0.1/db' go test -count=1 ./...
-go test -race -skip TestMemory ./...                       # the race detector takes several times the memory
-```
+`make` alone lists every command.
+
+1. Run `make install`, then `make test`.
+   Check: `ok`. The tests that need a database are skipped.
+2. Run `OFFICE_EXT_TEST_DSN='postgres://role:…@127.0.0.1/db' make test-all`, before a push.
+   Check: `ok` twice, the second time with the race detector.
 
 > Note: the tests drop every `ctoup_mymail_*` table of that role's schema. Give them a database to throw away.
 
